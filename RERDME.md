@@ -1,0 +1,4 @@
+host=aws-1-eu-west-1.pooler.supabase.com
+port=5432
+database=postgres
+user=postgres.covwhdcbxzjwxmwmqjsf
