@@ -23,6 +23,7 @@ import { NestFactory } from "@nestjs/core";
 
 import { DatabaseModule } from "./database.module.js";
 import { BusinessModule } from "./business/business.module.js";
+import { ChatModule } from "./chat/chat.module.js";
 import { BusinessController } from "./business/business.controller.js";
 
 import { JwtAuthGuard } from "./auth/jwt-auth.guard.js";
@@ -57,7 +58,8 @@ class HealthController {
 @Module({
   imports: [
     DatabaseModule,
-    BusinessModule
+    BusinessModule,
+    ChatModule
   ],
   controllers: [
     BusinessController,
