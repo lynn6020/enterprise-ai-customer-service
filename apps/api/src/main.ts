@@ -14,67 +14,59 @@ config({
 });
 
 import {
-  Controller,
-  Get,
   Inject,
   Module,
-  Param,
-  Query
+  ValidationPipe
 } from "@nestjs/common";
 
 import { NestFactory } from "@nestjs/core";
 
-import {
-  DatabaseService,
-  OrderRepository
-} from "@enterprise/database";
-
 import { DatabaseModule } from "./database.module.js";
+import { BusinessModule } from "./business/business.module.js";
+import { BusinessController } from "./business/business.controller.js";
 
-const TENANT_ID =
-  "10000000-0000-4000-8000-000000000001";
+import { JwtAuthGuard } from "./auth/jwt-auth.guard.js";
+import { RolesGuard } from "./auth/roles.guard.js";
 
-@Controller()
-class AppController {
+import {
+  Controller,
+  Get
+} from "@nestjs/common";
+
+import { DatabaseService } from "@enterprise/database";
+
+@Controller("health")
+class HealthController {
   constructor(
     @Inject(DatabaseService)
-    private readonly database: DatabaseService,
-    @Inject(OrderRepository)
-    private readonly orderRepository: OrderRepository
+    private readonly database: DatabaseService
   ) {}
 
-  @Get("health")
-  async health() {
-    const databaseConnected =
-      await this.database.healthCheck();
+  @Get()
+  async check() {
+    const connected = await this.database.healthCheck();
 
     return {
-      success: databaseConnected,
+      success: connected,
       service: "enterprise-ai-customer-service",
-      database: databaseConnected ? "connected" : "disconnected"
-    };
-  }
-
-  @Get("orders/:orderNo")
-  async getOrder(
-    @Param("orderNo") orderNo: string,
-    @Query("tenantId") tenantId: string
-  ) {
-    const order = await this.orderRepository.findByOrderNo(
-      tenantId,
-      orderNo
-    );
-
-    return {
-      success: true,
-      data: order
+      database: connected ? "connected" : "disconnected"
     };
   }
 }
 
 @Module({
-  imports: [DatabaseModule],
-  controllers: [AppController]
+  imports: [
+    DatabaseModule,
+    BusinessModule
+  ],
+  controllers: [
+    BusinessController,
+    HealthController
+  ],
+  providers: [
+    JwtAuthGuard,
+    RolesGuard
+  ]
 })
 class AppModule {}
 
@@ -83,9 +75,18 @@ async function bootstrap() {
 
   app.enableShutdownHooks();
 
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true
+    })
+  );
+
   await app.listen(Number(process.env.PORT ?? 3000));
 
   console.log("API running: http://localhost:3000");
 }
 
 bootstrap();
+

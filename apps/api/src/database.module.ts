@@ -6,9 +6,10 @@ import {
 
 import {
   DatabaseService,
-  OrderRepository
+  OrderRepository,
+  LogisticsRepository,
+  RefundRepository
 } from "@enterprise/database";
-
 const databaseProvider = {
   provide: DatabaseService,
   useFactory: () => {
@@ -49,11 +50,25 @@ class DatabaseLifecycle implements OnModuleDestroy {
         return new DatabaseLifecycle(database);
       },
       inject: [DatabaseService]
+    },
+    {
+        provide: LogisticsRepository,
+        useFactory: (database: DatabaseService) =>
+            new LogisticsRepository(database),
+        inject: [DatabaseService]
+    },
+    {
+        provide: RefundRepository,
+        useFactory: (database: DatabaseService) =>
+            new RefundRepository(database),
+        inject: [DatabaseService]
     }
   ],
   exports: [
     DatabaseService,
-    OrderRepository
+    OrderRepository,
+    LogisticsRepository,
+    RefundRepository
   ]
 })
 export class DatabaseModule {}
