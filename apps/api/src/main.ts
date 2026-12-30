@@ -72,6 +72,7 @@ class HealthController {
 })
 class AppModule {}
 
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
@@ -84,6 +85,15 @@ async function bootstrap() {
       transform: true
     })
   );
+
+  app.enableCors({
+  origin: "http://localhost:5173",
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization"
+  ]
+});
 
   await app.listen(Number(process.env.PORT ?? 3000));
 
